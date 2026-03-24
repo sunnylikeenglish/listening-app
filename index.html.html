@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<meta charset="UTF-8">
+<title>Listening Practice</title>
+
+<style>
+body{
+font-family:Arial;
+background:#f3f3f3;
+padding:20px;
+}
+
+.container{
+background:white;
+padding:25px;
+border-radius:10px;
+max-width:900px;
+margin:auto;
+}
+
+.blank{
+width:120px;
+padding:6px;
+margin:3px;
+border:1px solid #ccc;
+border-radius:5px;
+}
+
+.correct{
+border:2px solid green;
+background:#eaffea;
+}
+
+.wrong{
+border:2px solid red;
+background:#ffecec;
+}
+
+button{
+padding:10px 15px;
+margin:5px;
+cursor:pointer;
+border:none;
+border-radius:5px;
+background:#4CAF50;
+color:white;
+}
+
+button:hover{
+background:#45a049;
+}
+
+iframe{
+width:100%;
+height:80px;
+border:none;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>🎧 Listening Practice</h2>
+
+<iframe src="https://drive.google.com/file/d/1-8oGtT0TsMM9C-hwmkss2-VjD0_Xswnp/preview"></iframe>
+
+<h3>Exercise</h3>
+<div id="exercise"></div>
+
+<br>
+
+<button onclick="generate()">Create Exercise</button>
+<button onclick="check()">Check Answers</button>
+<button onclick="showWrong()">Review Wrong Words</button>
+<button onclick="clearWrong()">Clear Wrong Words</button>
+
+<h3 id="score"></h3>
+
+</div>
+
+<script>
+
+const transcript=`Starting a small business can be both exciting and challenging, especially for people who are new to the world of entrepreneurship. Before opening a business, it's important to understand your customers and what they really need. Many new owners make the mistake of focusing only on their product, but forget to research the market. A successful business usually begins with a clear problem it can solve and a group of people willing to pay for that solution.
+
+Another key idea is planning. A good business plan doesn't need to be complicated but it should include your goals, your budget and your strategy for attracting customers. When you know how much money you need and how you will spend it, you can avoid many financial problems later on. Planning also helps you stay organized when unexpected situations happen, such as changes in prices or new competition.
+
+Communication is also essential. Whether you are selling online or in a physical store, customers want clear information and friendly service. If something goes wrong, they expect you to respond quickly and honestly. Good communication builds trust, and trust leads to long-term success and stronger customer relationships.
+
+Finally, remember that every business needs time to grow. You won't become successful overnight, so stay patient and flexible. Listen to feedback, watch your competitors, and keep improving your products or services. If you learn from your mistakes and continue to adapt, you will have a better chance of building a stable and successful business that can grow for many years.`;
+
+
+const fixedWords=[
+"challenging","customers","successful","complicated","budget",
+"organized","physical","honestly","feedback","adapt"
+];
+
+
+function randomPick(arr,n){
+let shuffled=[...arr].sort(()=>0.5-Math.random());
+return shuffled.slice(0,n);
+}
+
+
+function generate(){
+
+let chosen1 = randomPick(fixedWords,5);
+
+let allWords = transcript
+.toLowerCase()
+.replace(/[^a-zA-Z\s]/g,"")
+.split(/\s+/);
+
+let uniqueWords = [...new Set(allWords)]
+.filter(w => !fixedWords.includes(w) && w.length > 4);
+
+let chosen2 = randomPick(uniqueWords,5);
+
+let blanks = [...chosen1, ...chosen2];
+
+let words = transcript.split(" ");
+
+let html="";
+let blankCount=0;
+
+for(let w of words){
+
+let clean = w.replace(/[^a-zA-Z]/g,"").toLowerCase();
+
+if(blanks.includes(clean) && blankCount < 10){
+
+html += `<input class="blank" data-answer="${clean}"> `;
+blankCount++;
+
+}else{
+
+html += w+" ";
+
+}
+
+}
+
+document.getElementById("exercise").innerHTML = html;
+document.getElementById("score").innerText="";
+
+}
+
+
+function check(){
+
+let inputs=document.querySelectorAll(".blank");
+let correct=0;
+
+let wrongWords = JSON.parse(localStorage.getItem("wrongWords")) || [];
+
+inputs.forEach(inp=>{
+
+inp.classList.remove("correct","wrong");
+
+let ans=inp.dataset.answer;
+let user=inp.value.trim().toLowerCase();
+
+if(user===ans){
+
+inp.classList.add("correct");
+correct++;
+
+}else{
+
+inp.classList.add("wrong");
+inp.value=ans;
+
+if(!wrongWords.includes(ans)){
+wrongWords.push(ans);
+}
+
+}
+
+});
+
+localStorage.setItem("wrongWords", JSON.stringify(wrongWords));
+
+document.getElementById("score").innerText="Score: "+correct+" / "+inputs.length;
+
+}
+
+
+function showWrong(){
+
+let wrongWords = JSON.parse(localStorage.getItem("wrongWords")) || [];
+
+if(wrongWords.length === 0){
+alert("No wrong words yet 🎉");
+}else{
+alert("Wrong words:\n\n" + wrongWords.join(", "));
+}
+
+}
+
+
+function clearWrong(){
+localStorage.removeItem("wrongWords");
+alert("Cleared!");
+}
+
+
+// auto load
+window.onload = generate;
+
+</script>
+
+</body>
+</html>
